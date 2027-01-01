@@ -1,0 +1,12 @@
+/* The collection: a linen runway, drawn by RunwayScene.tsx. */
+.runway { height: 130vh; position: relative; background: #e3cfae; }
+.runway-view { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+.runway-copy { position: absolute; z-index: 2; left: 3rem; top: 50%; width: min(36vw, 34rem); translate: 0 -46%; }
+.arrive { animation: arrive .4s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes arrive { from { opacity: 0; translate: 0 1.6rem; } }
+
+/* Upright screens: garments above, words below. */
+@media not (min-aspect-ratio: 95/100) {
+  .runway-copy { left: 1.25rem; right: 1.25rem; width: auto; top: auto; bottom: 1.5rem; translate: none; }
+}
+@media (min-width: 768px) and (max-aspect-ratio: 95/100) { .runway-copy { left: 3rem; right: 3rem; bottom: 3rem; } }

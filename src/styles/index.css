@@ -1,0 +1,160 @@
+@import 'tailwindcss';
+@import './header.css';
+@import './collection.css';
+
+/* Side-by-side layout. Must match the landscape camera path in Director.tsx. */
+/* Phones held sideways. */
+@custom-variant short (@media (max-height: 500px) and (orientation: landscape));
+@custom-variant wide (@media (min-aspect-ratio: 95/100));
+@custom-variant narrow (@media not (min-aspect-ratio: 95/100));
+
+@theme {
+  --color-linen: #f5f0e6;
+  --color-sand: #d9c8ac;
+  --color-olive: #6b6f4b;
+  --color-terracotta: #b5654a;
+  --color-shahi: #4a0e10;
+  --color-ink: #2e2620;
+  --font-display: 'Marcellus', system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+}
+
+html { background: #dcc3a0; color: var(--color-ink); font-family: var(--font-sans); -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-stopped { overflow: clip; }
+body { margin: 0; overflow-x: clip; }
+/* Swiping across the 3D scenes must not send the browser back a page. */
+html, body { overscroll-behavior-x: none; }
+::selection { background: var(--color-shahi); color: var(--color-linen); }
+:focus-visible { outline: 3px solid var(--color-shahi); outline-offset: 4px; border-radius: 2px; }
+.on-dark :focus-visible { outline-color: var(--color-linen); }
+
+.stage { position: fixed; inset: 0; height: 100lvh; z-index: 0; pointer-events: none; }
+main { position: relative; z-index: 1; }
+.site-footer { position: relative; z-index: 6; }
+
+.display { font-family: var(--font-display); font-weight: 400; line-height: 1.08; letter-spacing: -.01em; color: var(--color-shahi); text-wrap: balance; }
+.headline { font-size: clamp(2.5rem, min(4.5vw, 10svh), 5.5rem); }
+.look-title { font-size: clamp(2.1rem, min(3.9vw, 9svh), 4.4rem); }
+
+.body { font-size: clamp(1rem, .92rem + .3vw, 1.2rem); line-height: 1.6; max-width: 32ch; text-wrap: pretty; }
+
+.pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+.stack { display: grid; }
+.stack > * { grid-area: 1 / 1; }
+
+/* A thin lit edge, as if the letters were pressed into the wall. Nothing here changes per frame. */
+.raised { color: #5a1214; text-shadow: 0 1px 0 rgb(255 246 230 / .75), 0 10px 24px rgb(90 40 15 / .16); }
+.word { display: inline-block; transform-origin: 50% 100%; animation: word-up .95s cubic-bezier(.2, 1.3, .35, 1) both; }
+body:has(.loader:not(.done)) .word { animation-play-state: paused; }
+@keyframes word-up { from { transform: translateY(.5em) rotateX(-95deg); opacity: 0; } }
+
+/* Soft light behind copy that sits over the 3D scene. */
+.veil { position: relative; isolation: isolate; }
+.veil::before { content: ''; position: absolute; z-index: -1; inset: -35% -45% -35% -60%; background: radial-gradient(closest-side, rgb(245 236 220 / .93), rgb(245 236 220 / .74) 45%, rgb(245 236 220 / 0)); pointer-events: none; }
+
+@layer components {
+  .button { display: inline-flex; align-items: center; min-height: 3.25rem; padding: .25rem 1.6rem; font-weight: 600; font-size: 1.0625rem; background: var(--color-shahi); color: var(--color-linen); border-radius: 2px; transition: background-color .25s; }
+  .button:hover { background: #6d1a1c; }
+}
+
+.mark { display: block; background: currentColor; mask: url('/images/logo-mark.png') center / contain no-repeat; aspect-ratio: 1024 / 879; }
+
+/* Soft light under the closing words on upright screens. */
+@media not (min-aspect-ratio: 95/100) { .dusk { background: linear-gradient(transparent 60%, rgb(243 232 214 / .96) 69%, #f3e8d6 78%); } }
+
+/* Labels that follow points on the garment. */
+.callout { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; will-change: transform; }
+.callout i { position: absolute; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--color-linen); border: 3px solid var(--color-shahi); }
+.callout b { position: absolute; top: 0; width: clamp(34px, 6vw, 96px); border-top: 1.5px dashed var(--color-shahi); }
+.callout span { position: absolute; top: -1.05em; padding: .15em .55em; background: rgb(245 240 230 / .88); border-radius: 2px; white-space: nowrap; font-weight: 600; font-size: clamp(.85rem, 1vw, 1rem); color: var(--color-shahi); }
+.callout.right b { left: 10px; }
+.callout.right span { left: calc(clamp(34px, 6vw, 96px) + 18px); }
+.callout.left b { right: 10px; }
+.callout.left span { right: calc(clamp(34px, 6vw, 96px) + 18px); }
+
+.swatch { width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
+.swatch::before { content: ''; width: 2rem; height: 2rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px rgb(46 38 32 / .25); transition: box-shadow .2s; }
+.swatch[aria-checked='true']::before { box-shadow: 0 0 0 3px var(--color-linen), 0 0 0 5px var(--color-shahi); }
+
+.needle { clip-path: inset(4.6rem -20px 0); position: fixed; z-index: 5; right: 1.6rem; top: 0; height: 100vh; width: 14px; pointer-events: none; color: var(--color-shahi); }
+.needle .thread { position: absolute; left: 6.25px; top: 0; width: 1.5px; height: 100%; background: currentColor; transform-origin: top; transform: scaleY(0); }
+.needle svg { position: absolute; left: 0; top: -6px; }
+
+.loader { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 1.75rem; background: #e6d5b8; transition: opacity .9s ease, visibility .9s; }
+.loader.done { opacity: 0; visibility: hidden; }
+
+/* Plain page for browsers without WebGL: everything is laid out, nothing is pinned. */
+.static-world { background: #e0c9a6; }
+.static-world section { height: auto; }
+.static-world .pin { position: relative; height: auto; min-height: 0; padding-block: 5rem; }
+.static-world #top .pin, .static-world #looks .pin { min-height: 100svh; }
+.static-world #fabric .stack { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 3rem; align-items: start; background: var(--color-linen); }
+.static-world #fabric .stack > *, .static-world #looks .stack > * { grid-area: auto; }
+.static-world #looks .stack { gap: 3rem; }
+.static-world .veil::before { display: none; }
+.static-world #fabric .display { font-size: clamp(2.6rem, 4vw, 4rem); }
+.static-world .track { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2.5rem 0; }
+.static-world .track li { width: auto; display: block; }
+.static-world .track .display { font-size: clamp(2.6rem, 4vw, 4rem); }
+
+@media (max-width: 767px) {
+
+  .veil::before { inset: -14% -30%; }
+  .callout b { width: 12px; }
+  .callout.right span { left: 24px; }
+  .callout.left span { right: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader, .button, .raised { transition: none; }
+  .word { animation: none; }
+}
+@media not (min-aspect-ratio: 95/100) {
+  .needle { display: none; }
+  /* Upright screens: the scene keeps the top, the copy keeps the bottom. */
+  .headline { font-size: clamp(1.9rem, min(10.4vw, 5.8svh), 4.8rem); }
+  .look-title { font-size: clamp(1.8rem, min(9.2vw, 5.2svh), 4.4rem); }
+}
+/* Phones held sideways. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .headline { font-size: clamp(1.6rem, 9.4svh, 2.6rem); }
+  .look-title { font-size: clamp(1.5rem, 9svh, 2.4rem); }
+  .body { font-size: 1rem; max-width: 27ch; line-height: 1.35; }
+  .hero-copy, .closing-copy { padding-top: 3rem; }
+  .button { min-height: 2.5rem; }
+
+  .look-title { max-width: 9ch; }
+  .needle { display: none; }
+  #flax .display { font-size: 4rem; }
+  .callout b { width: 20px; }
+  .callout.right span { left: 32px; }
+  .callout.left span { right: 32px; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  #looks .look-title { font-size: 1.75rem; }
+  #looks .pin { padding-top: 3.5rem; }
+}
+
+/* Close-up weave behind words on upright screens needs a stronger light. */
+@media not (min-aspect-ratio: 95/100) {
+  #fabric .veil::before { inset: -50% -40%; background: radial-gradient(closest-side, rgb(245 236 220 / .97), rgb(245 236 220 / .93) 58%, rgb(245 236 220 / 0)); }
+}
+/* Small sideways screens: words share the left with the pot, so light falls across it. */
+@media (min-aspect-ratio: 95/100) and (max-width: 1023px) {
+  #top .pin::before, #looks .pin::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 62%; pointer-events: none; background: linear-gradient(90deg, rgb(236 219 200 / .94) 55%, rgb(236 219 200 / 0)); }
+  .static-world .pin::before { display: none; }
+  #looks .look-title, #looks .body { max-width: 33vw; }
+  #flax .veil::before { background: radial-gradient(closest-side, rgb(245 236 220 / .97), rgb(245 236 220 / .9) 58%, rgb(245 236 220 / 0)); }
+}
+
+/* Phones: the main button spans the screen, where a thumb can reach it. */
+@media (max-width: 560px) and (max-aspect-ratio: 95/100) {
+  #top .button, #contact .button, .runway-copy .button { display: flex; width: 100%; justify-content: center; }
+  .runway-copy .flex { display: block; }
+}
+/* Upright tablets have room for larger reading text. */
+@media (min-width: 768px) and (max-aspect-ratio: 95/100) {
+  .body { font-size: 1.3rem; }
+  .callout span { font-size: 1.05rem; }
+}
