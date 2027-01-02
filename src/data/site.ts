@@ -10,7 +10,7 @@ export const site = {
   /** The live address, without a slash at the end. Change it when you connect your own domain. */
   url: 'https://shahi-thread.vercel.app',
   /** Country code + number, digits only, e.g. '919876543210'. Empty = WhatsApp asks who to send to. */
-  whatsapp: '',
+  whatsapp: '910000000000', // PLACEHOLDER: nobody has this number. Put the real one here.
   /** Shown on the contact and policy pages (policies.ts). Anything left empty is not shown. The days are SAMPLES. */
   business: {
     legalName: '',
