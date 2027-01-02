@@ -1,6 +1,6 @@
-import { FooterName, FooterWhatsApp, useArrival } from '../components/FooterParts'
+import { FooterName, useArrival } from '../components/FooterParts'
 import { navLinks, SolidMark } from '../components/Header'
-import { enquiryLink, site } from '../data/site'
+import { site } from '../data/site'
 import { PolicyLinks } from './Policy'
 import { openShop } from './store'
 
@@ -16,7 +16,6 @@ export function ShopFooter({ leave, toTop }: { leave: (id: string) => void; toTo
             <div className="foot-brand">
               <FooterName className="text-[clamp(2.3rem,4vw,3.25rem)]" />
               <p className="mt-3 text-lg text-sand md:text-xl">Every thread tells a Shahi story</p>
-              <FooterWhatsApp />
             </div>
             <div className="foot-links">
               <nav aria-label="Shop footer">
@@ -29,7 +28,6 @@ export function ShopFooter({ leave, toTop }: { leave: (id: string) => void; toTo
         </div>
         <div className="foot-end text-sand">
           <p>© {new Date().getFullYear()} {site.name}</p>
-          <a href={enquiryLink()} target="_blank" rel="noreferrer" className="foot-link font-semibold text-linen max-sm:hidden!">WhatsApp us</a>
           <button type="button" onClick={toTop} className="foot-link font-semibold text-linen">Back to top</button>
         </div>
       </div>

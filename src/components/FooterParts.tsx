@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { enquiryLink, site } from '../data/site'
+import { site } from '../data/site'
 
 /** Adds `in` to the footer while it is on screen, so its name and links play in each time it is reached. */
 export function useArrival() {
@@ -24,5 +24,3 @@ export function FooterName({ className = '' }: { className?: string }) {
     </p>
   )
 }
-
-export const FooterWhatsApp = () => <a href={enquiryLink()} target="_blank" rel="noreferrer" className="button key key-light mt-4 sm:hidden">WhatsApp us</a>

@@ -1,9 +1,9 @@
 import { lazy, Suspense, useCallback, useRef, useState } from 'react'
-import { enquiryLink, site } from '../data/site'
+import { site } from '../data/site'
 import type { Quality } from '../hooks/useDevice'
 import { PolicyLinks } from '../shop/Policy'
 import { openShop } from '../shop/store'
-import { FooterName, FooterWhatsApp, useArrival } from './FooterParts'
+import { FooterName, useArrival } from './FooterParts'
 import { go, navLinks } from './Header'
 
 const FooterScene = lazy(() => import('../three/FooterScene'))
@@ -28,7 +28,6 @@ export function Footer({ webgl, reduced, quality }: { webgl: boolean; reduced: b
             <div className="foot-brand">
               <FooterName className="short:text-3xl! text-[clamp(2.3rem,4.6vw,4.75rem)]" />
               <p className="short:mt-1! short:text-base! mt-3 text-lg leading-snug text-sand md:text-2xl">Every thread tells a Shahi story</p>
-              <FooterWhatsApp />
             </div>
             <div className="foot-links">
               <nav aria-label="Footer">
@@ -41,7 +40,6 @@ export function Footer({ webgl, reduced, quality }: { webgl: boolean; reduced: b
         </div>
         <div className="foot-end text-sand">
           <p>© {new Date().getFullYear()} {site.name}</p>
-          <a href={enquiryLink()} target="_blank" rel="noreferrer" className="foot-link font-semibold text-linen max-sm:hidden!">WhatsApp us</a>
           <a href="#top" onClick={go('top')} className="foot-link font-semibold text-linen">Back to top</a>
         </div>
       </div>
