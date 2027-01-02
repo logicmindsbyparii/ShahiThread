@@ -40,7 +40,7 @@ const policies: Record<PolicyId, Policy> = {
     parts: [
       { heading: 'What we ask for', text: ['When you order, we ask for your name, mobile number and address, and your email if you want to give it. We use these to deliver your order and to talk to you about it.'] },
       { heading: 'Who else sees it', text: ['Orders and payments are handled by Razorpay. Your card, UPI and bank details go straight to Razorpay, and we never see them.', 'Our courier gets your name, number and address. Our email and website providers process details for us so the shop can run. We do not sell your details to anyone.'] },
-      { heading: 'On your device', text: ['Your bag is saved in your own browser, so it is still there when you come back. This site has no advertising trackers. Razorpay may use cookies in its payment window.'] },
+      { heading: 'On your device', text: ['Your cart is saved in your own browser, so it is still there when you come back. This site has no advertising trackers. Razorpay may use cookies in its payment window.'] },
       { heading: 'Your choice', text: [`${reach} to see, correct or delete what we hold about you. We may have to keep some order records for tax.`] },
     ],
   },

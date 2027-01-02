@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { scrollToId } from '../animations/useScroll'
-import { enquiryLink, site } from '../data/site'
+import { site } from '../data/site'
 import { BagKey } from '../shop/BagKey'
 import { openShop } from '../shop/store'
 
 export const navLinks = [
-  { id: 'fabric', label: 'Fabric' },
   { id: 'looks', label: 'Looks' },
-  { id: 'flax', label: 'From flax' },
   { id: 'collection', label: 'Collection' },
 ] as const
 
@@ -126,8 +124,13 @@ export function Header() {
               </span>
             </a>
           ))}
+          <button type="button" onClick={() => openShop({ page: 'outfit' })} className="cube cursor-pointer">
+            <span className="cube-body">
+              <span className="cube-face">Make your outfit</span>
+              <span className="cube-face cube-under" aria-hidden="true">Make your outfit</span>
+            </span>
+          </button>
           <BagKey className="ml-2" />
-          <a href={enquiryLink()} target="_blank" rel="noreferrer" className="key ml-3 inline-flex min-h-10 items-center px-5 font-semibold max-lg:hidden">WhatsApp us</a>
         </nav>
       </div>
       <nav id="mobile-menu" aria-label="Mobile" hidden={!open} className="fold max-h-[calc(100svh-6rem)] overflow-y-auto px-5 pb-6 pt-2 md:hidden">
@@ -135,7 +138,6 @@ export function Header() {
           <a key={l.id} href={`#${l.id}`} onClick={(e) => { setOpen(false); go(l.id)(e) }} className="flex min-h-13 items-center text-xl font-semibold">{l.label}</a>
         ))}
         <button type="button" onClick={() => { setOpen(false); openShop({ page: 'outfit' }) }} className="flex min-h-13 cursor-pointer items-center text-xl font-semibold">Make your own outfit</button>
-        <a href={enquiryLink()} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="key mt-3 inline-flex min-h-13 items-center px-6 font-semibold">Message us on WhatsApp</a>
       </nav>
     </header>
   )

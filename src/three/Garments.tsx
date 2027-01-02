@@ -7,6 +7,7 @@ import { callouts, site } from '../data/site'
 import type { Quality } from '../hooks/useDevice'
 import { calloutElements, shirtColour } from './live'
 import { CUTOUT } from './cutout'
+import { WIND, wind } from './wind'
 import { FLOOR_Y, LOOK_Z, photoToScene, shared } from './shared'
 
 const [WOMAN_X] = photoToScene(559, 0)
@@ -17,9 +18,9 @@ export function makeMaterial(map: THREE.Texture, depth: THREE.Texture, colour: {
   map.anisotropy = 8
   const material = new THREE.MeshBasicMaterial({ name: 'garment', map, transparent: true, alphaTest: 0.06, side: THREE.DoubleSide })
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uDepth: { value: depth }, uColour: colour, uMix: mix, uFar: far, uGround: { value: ground }, uTime: shared.uTime })
+    Object.assign(shader.uniforms, { uDepth: { value: depth }, uColour: colour, uMix: mix, uFar: far, uGround: { value: ground }, uTime: shared.uTime, uGust: wind.uGust, uTouch: wind.uTouch })
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D uDepth; uniform float uTime; uniform vec3 uGround; varying vec2 vG;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uDepth; uniform float uTime; uniform vec3 uGround; varying vec2 vG; varying float vWind;' + WIND)
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
@@ -29,10 +30,17 @@ export function makeMaterial(map: THREE.Texture, depth: THREE.Texture, colour: {
         transformed.y -= uGround.z * smoothstep(uGround.x, uGround.y, uv.x) * (1. - smoothstep(.12, .55, uv.y));
         float hem = smoothstep(.95, .1, uv.y) * smoothstep(.0, .12, uv.y);
         transformed.x += sin(uTime * 1.3 + uv.y * 7.) * .009 * hem;
-        transformed.z += sin(uTime * 1.05 + uv.y * 9. + uv.x * 5.) * .016 * hem;`,
+        transformed.z += sin(uTime * 1.05 + uv.y * 9. + uv.x * 5.) * .016 * hem;
+        // Wind: the gust that is passing, and the pointer. Only a little: the outfit keeps its shape and its stance.
+        vec4 seen = projectionMatrix * modelViewMatrix * vec4(transformed, 1.);
+        vec2 reach = (seen.xy / seen.w - uTouch.xy) * vec2(uTouch.w, 1.);
+        vWind = gustAt((modelMatrix * vec4(transformed, 1.)).x) + uTouch.z * exp(-dot(reach, reach) * 5.);
+        float loose = smoothstep(.04, .2, uv.y) * smoothstep(.98, .62, uv.y);
+        transformed.x += vWind * loose * (.02 + .011 * sin(uv.y * 15. - uTime * 6. + uv.x * 3.));
+        transformed.y += abs(vWind) * loose * .007 * sin(uv.x * 9. - uTime * 7.);`,
       )
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D uDepth; uniform vec3 uColour; uniform float uMix, uFar; varying vec2 vG;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uDepth; uniform vec3 uColour; uniform float uMix, uFar, uTime; varying vec2 vG; varying float vWind;')
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
@@ -44,7 +52,12 @@ export function makeMaterial(map: THREE.Texture, depth: THREE.Texture, colour: {
         vec3 dyed = mix(vec3(target), uColour, .8) * pow(max(lum, .0012) / .052, mix(.74, .3, smoothstep(.05, .45, target)));
         diffuseColor.rgb = mix(diffuseColor.rgb, min(dyed, vec3(.93)), m);
         // Outfits at the back of the stage sink into the warm air.
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.66, .5, .37), uFar);`,
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.66, .5, .37), uFar);
+        // Folds run through the cloth with the wind, and it lets a little more sun in.
+        float way = vWind < 0. ? -1. : 1.;
+        float folds = sin(vG.x * 13. * way + vG.y * 17. - uTime * 8.) * .6 + sin(vG.x * 21. * way - vG.y * 9. - uTime * 11.) * .4;
+        float blown = min(abs(vWind), 1.2) * smoothstep(.05, .14, vG.y);
+        diffuseColor.rgb *= 1. + blown * (folds * .17 + .07);`,
       )
   }
   return material
@@ -82,8 +95,8 @@ function Look({ which, quality }: { which: 'woman' | 'man'; quality: Quality }) 
   useFrame(({ camera, size }, delta) => {
     if (!mesh.current) return
     const t = story.t
-    const shown = which === 'woman' ? 1 - smooth(2.44, 2.53, t) : smooth(2.41, 2.5, t) * (1 - smooth(2.84, 2.94, t))
-    const visible = t > 1.5 && shown > 0.002
+    const shown = which === 'woman' ? smooth(1.1, 1.4, t) * (1 - smooth(2.44, 2.53, t)) : smooth(2.41, 2.5, t)
+    const visible = t > 1.1 && t < 4 && shown > 0.002
     mesh.current.visible = visible
     material.opacity = shown
     const dt = Math.min(delta, 0.05)
@@ -94,6 +107,9 @@ function Look({ which, quality }: { which: 'woman' | 'man'; quality: Quality }) 
     const [a, b] = which === 'woman' ? [2.06, 2.42] : [2.46, 2.84]
     const k = smooth(a, b, t)
     mesh.current.rotation.y = (k - 0.5) * -0.2 + story.pointer.x * 0.04
+    // She comes forward from the wall as the home screen clears.
+    const back = which === 'woman' ? 1 - smooth(1.1, 1.95, t) : 0
+    mesh.current.position.z = LOOK_Z - back * 2.4
     mesh.current.updateMatrixWorld()
 
     const centre = which === 'woman' ? 2.24 : 2.64

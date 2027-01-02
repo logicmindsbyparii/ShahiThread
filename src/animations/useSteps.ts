@@ -17,7 +17,7 @@ export function useSectionTimeline(
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: reduced ? true : 0.2 },
+        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: reduced ? true : 0.1 },
       })
       build(tl, root)
       tl.set({}, {}, 1)

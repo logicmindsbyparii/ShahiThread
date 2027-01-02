@@ -14,7 +14,7 @@ export function scrollToId(id: string): void {
   if (!el) return
   // Land where the scene stands complete, not on its first empty frame.
   const y = el.closest('.static-world') ? el.offsetTop : (stopsOf(id)[0] ?? el.offsetTop)
-  if (lenis) lenis.scrollTo(y, { duration: 1.8, force: true, lock: true })
+  if (lenis) lenis.scrollTo(y, { duration: 1.1, force: true, lock: true })
   else window.scrollTo(0, y)
   history.replaceState(null, '', `#${id}`)
 }
@@ -35,8 +35,13 @@ export function useScroll(reduced: boolean, webgl: boolean): void {
       lenis.on('scroll', ScrollTrigger.update)
       if (webgl) stopStops = startStops(lenis)
     }
+    let clock = 0
+    let last = 0
     const tick = (time: number) => {
-      lenis?.raf(time * 1000)
+      // A late frame slows a glide for a moment instead of making it jump.
+      clock += Math.min((time - last) * 1000, 26)
+      last = time
+      lenis?.raf(clock)
       readStory()
       // Past the closing scene the fixed canvas scrolls away with the page, so the footer meets it cleanly.
       const contact = document.getElementById('contact')

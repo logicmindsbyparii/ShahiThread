@@ -4,12 +4,12 @@ const hex = (id: string) => shirtColours.find((c) => c.id === id)?.hex ?? null
 
 /** The outfits on the turntable, in the order they come round: three for women and three for men, in turn. */
 export const outfits = [
-  { look: 'woman', name: 'Roll-sleeve shirt in Coffee', hex: null },
-  { look: 'man', name: 'Camp-collar shirt in Olive', hex: hex('olive') },
-  { look: 'woman', name: 'Roll-sleeve shirt in Terracotta', hex: hex('terracotta') },
-  { look: 'man', name: 'Camp-collar shirt in Coffee', hex: null },
-  { look: 'woman', name: 'Roll-sleeve shirt in Shahi maroon', hex: hex('maroon') },
-  { look: 'man', name: 'Camp-collar shirt in Sand', hex: hex('sand') },
+  { id: 'w-shirt-coffee', look: 'woman', name: 'Roll-sleeve shirt in Coffee', hex: null },
+  { id: 'm-shirt-olive', look: 'man', name: 'Camp-collar shirt in Olive', hex: hex('olive') },
+  { id: 'w-shirt-terracotta', look: 'woman', name: 'Roll-sleeve shirt in Terracotta', hex: hex('terracotta') },
+  { id: 'm-shirt-coffee', look: 'man', name: 'Camp-collar shirt in Coffee', hex: null },
+  { id: 'w-shirt-maroon', look: 'woman', name: 'Roll-sleeve shirt in Shahi maroon', hex: hex('maroon') },
+  { id: 'm-shirt-sand', look: 'man', name: 'Camp-collar shirt in Sand', hex: hex('sand') },
 ] as const
 
 /** Seconds from one outfit to the next, including the turn. */
@@ -63,8 +63,11 @@ export const turntable = {
     })
     return best
   },
-  onChange: null as ((index: number) => void) | null,
+  /** Told whenever another outfit comes to the front. */
+  watchers: new Set<() => void>(),
   front: 0,
+  /** True while someone is choosing a size: the outfits stop changing by themselves. */
+  hold: false,
 
   step(by: number) {
     this.aim = Math.round(this.aim) + by
@@ -85,7 +88,7 @@ export const turntable = {
     this.wait = PAUSE
   },
   update(dt: number, auto: boolean, jump: boolean) {
-    if (auto && !this.dragging && (this.wait -= dt) <= 0) {
+    if (auto && !this.hold && !this.dragging && (this.wait -= dt) <= 0) {
       this.aim = Math.round(this.aim) + 1
       this.drifting = true
       this.wait = HOLD
@@ -104,7 +107,7 @@ export const turntable = {
     const front = ((Math.round(this.at) % n) + n) % n
     if (front !== this.front) {
       this.front = front
-      this.onChange?.(front)
+      this.watchers.forEach((f) => f())
     }
   },
 }

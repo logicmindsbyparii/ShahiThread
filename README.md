@@ -41,10 +41,12 @@ An online order is announced when its payment is checked. If a buyer loses conne
 - `share-pages.ts`: at build time, gives each product its own page at /p/<id> with its picture and price for WhatsApp and Google, plus the sitemap
 - `src/animations/story.ts`: scroll position to story time
 - `src/three/Director.tsx`: camera path, light
-- `src/three/*`: cloth, weave, garments, flax, courtyard
+- `src/three/*`: garments, courtyard, showroom, rings
 - `src/components/Collection.tsx`, `src/styles/collection.css`: the 3D runway in the collection
 - `src/three/PhotoRings.tsx`: the closing scene, campaign prints on linen in two turning rings (pictures in `public/images/posters.webp`)
+- `src/three/wind.ts`: the gusts and the pointer's breeze that move clothes, leaves, dust and the heading
 - `src/three/Showroom.tsx`, `turntable.ts`: the turning ring of outfits on the home screen
+- `src/components/HeroBuy.tsx`: adds the shirt in front to the cart; small cut-outs are in `public/images/pop`
 - `src/shop/Outfit.tsx`, `src/three/OutfitScene.ts`: the outfit maker. `*-dye.webp` holds the shirt area (left) and trouser area (right)
 - `src/three/FooterScene.tsx`: 3D cloth and logo in the footer
 - `src/components/*`: page text and sections

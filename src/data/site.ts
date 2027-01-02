@@ -40,19 +40,6 @@ export const shirtColours: readonly ShirtColour[] = [
   { id: 'sand', name: 'Sand', hex: '#cbb491' },
 ]
 
-export const weaveLines = [
-  { title: 'It breathes', body: 'Linen is woven with small gaps between the threads, so air moves through and heat moves out.' },
-  { title: 'It softens', body: 'Flax fibre relaxes with every wash. The shirt you wear next summer feels better than the one you bought.' },
-  { title: 'It lasts', body: 'Flax is a long, strong fibre, and it is even stronger wet than dry, so it stands up well to washing.' },
-] as const
-
-export const flaxSteps = [
-  { title: 'Flax', body: 'A slim plant with blue flowers. The fibre runs the full length of its stem.' },
-  { title: 'Fibre', body: 'Stems are soaked, broken and combed until only the long, pale strands are left.' },
-  { title: 'Thread', body: 'Strands are drawn out and twisted together. The twist is what holds them.' },
-  { title: 'Cloth', body: 'Over, under, over, under. Follow the maroon thread and you can see it happen.' },
-] as const
-
 export type Product = {
   id: string
   name: string

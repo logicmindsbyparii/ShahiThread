@@ -52,7 +52,7 @@ export function Checkout({ title, aside }: { title: Ref<HTMLHeadingElement>; asi
       const paid = await pay(order, customer)
       aside(false)
       if (!paid) {
-        setError('The payment was not finished. Your bag is still here, so you can try again or pay in cash.')
+        setError('The payment was not finished. Your cart is still here, so you can try again or pay in cash.')
         return
       }
       setBusy('Checking your payment…')
@@ -65,13 +65,13 @@ export function Checkout({ title, aside }: { title: Ref<HTMLHeadingElement>; asi
     }
   }
 
-  if (!lines.length) return <h2 ref={title} id="range-title" tabIndex={-1} className="display raised look-title">Your bag is empty</h2>
+  if (!lines.length) return <h2 ref={title} id="range-title" tabIndex={-1} className="display raised look-title">Your cart is empty</h2>
   const total = priceOf(due(lines, coupon).total)
   return (
     <form onSubmit={submit} className="checkout">
       <div>
         <h2 ref={title} id="range-title" tabIndex={-1} className="display raised look-title">Check out</h2>
-        <button type="button" onClick={() => openShop({ page: 'bag' })} className="shop-link">Back to bag</button>
+        <button type="button" onClick={() => openShop({ page: 'bag' })} className="shop-link">Back to cart</button>
         {status && !status.ready && (
           <p className="notice">Online ordering is not switched on yet. <a href={enquiryLink()} target="_blank" rel="noreferrer" className="underline">Order on WhatsApp for now</a></p>
         )}
@@ -99,7 +99,7 @@ export function Checkout({ title, aside }: { title: Ref<HTMLHeadingElement>; asi
         </fieldset>
       </div>
       <div className="checkout-side">
-        <h3 className="shop-legend">{`${lines.reduce((n, l) => n + l.qty, 0)} in your bag`}</h3>
+        <h3 className="shop-legend">{`${lines.reduce((n, l) => n + l.qty, 0)} in your cart`}</h3>
         <Totals lines={lines} />
         <p role="alert" className="mt-4 font-semibold text-shahi">{error}</p>
         <button type="submit" disabled={!!busy || !status?.ready} className="button key mt-3 w-full justify-center disabled:opacity-60">{busy || (method === 'online' ? `Pay ${total}` : `Place order for ${total}`)}</button>

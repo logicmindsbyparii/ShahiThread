@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { lockScroll, scrollToId } from '../animations/useScroll'
 import { story } from '../animations/story'
+import { WhatsAppFloat } from '../components/WhatsAppFloat'
 import { Bag } from './Bag'
 import { BagKey } from './BagKey'
 import { Checkout, Thanks } from './Checkout'
@@ -100,6 +101,8 @@ export function Shop({ view }: { view: View }) {
       </div>
       <ShopFooter leave={leave} toTop={toTop} />
       </div>
+      {/* Not while paying: there it would only be in the way. */}
+      {(view.page === 'products' || view.page === 'outfit' || view.page === 'policy') && <WhatsAppFloat product={view.page === 'products' ? view.item?.name : undefined} />}
     </dialog>
   )
 }

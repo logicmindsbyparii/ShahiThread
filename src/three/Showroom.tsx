@@ -34,7 +34,6 @@ function contactTexture() {
 export function Showroom({ quality }: { quality: Quality }) {
   const [woman, womanDepth, man, manDepth] = useTexture(['/images/woman.webp', '/images/woman-depth.webp', '/images/man.webp', '/images/man-depth.webp'])
   const root = useRef<THREE.Group>(null)
-  const grow = useRef(0)
 
   const lifts = useRef(outfits.map(() => 0))
   const swing = useRef(0)
@@ -69,16 +68,14 @@ export function Showroom({ quality }: { quality: Quality }) {
   useFrame(({ size, camera }, delta) => {
     if (!root.current) return
     const t = story.t
-    const shown = story.started && t < 0.86
+    const shown = story.started && t < 1.5
     root.current.visible = shown
     if (!shown) return
     const dt = Math.min(delta, 0.05)
-    grow.current = story.reduced ? 1 : Math.min(1, grow.current + dt / 2.6)
     const tall = size.width / size.height < 0.95
-    turntable.update(dt, !story.reduced && grow.current >= 1 && t < 0.12, story.reduced)
-    // The opening spin, then scroll brings two more outfits round.
-    const settle = 1 - Math.pow(1 - grow.current, 3)
-    const at = turntable.at + smooth(0.1, 0.56, t) * 2 - (1 - settle) * 3.2
+    turntable.update(dt, !story.reduced && t < 0.12, story.reduced)
+    // Everyone is in place when the page opens; scroll brings two more outfits round.
+    const at = turntable.at + smooth(0.1, 0.56, t) * 2
     root.current.position.set(stageX(size.width / size.height), 0, tall ? -1.5 : -2.1)
     const radius = tall ? 1.3 : 2.5
     // Keep the ring square to the camera, so the back outfits stand in the gaps and not behind another one.
@@ -92,18 +89,21 @@ export function Showroom({ quality }: { quality: Quality }) {
       if (!piece) return
       const angle = angleAt(i - at)
       const near = Math.cos(angle) * 0.5 + 0.5
-      const up = smooth(0, 1, Math.min(1, Math.max(0, grow.current * 2.2 - i * 0.16)))
-      const scale = STAGE.scale * (0.84 + 0.15 * Math.pow(near, 4)) * (0.55 + 0.45 * up)
+      const scale = STAGE.scale * (0.84 + 0.15 * Math.pow(near, 4))
       // The one being pointed at steps forward.
       const lift = (lifts.current[i] = THREE.MathUtils.damp(lifts.current[i] || 0, turntable.hover === i ? 1 : 0, 7, dt))
       const reach = radius + lift * 0.32
       child.scale.setScalar(scale * (1 + lift * 0.045))
-      child.position.set(Math.sin(angle + facing) * radius + Math.sin(facing) * (reach - radius), FLOOR_Y + (piece.h * scale * (1 + lift * 0.045)) / 2 - 0.04 - (1 - up) * 0.5, Math.cos(angle + facing) * radius + Math.cos(facing) * (reach - radius))
-      child.rotation.y = facing * 0.8 + Math.sin(angle) * 0.14 + story.pointer.x * (0.08 + 0.22 * lift) - swing.current * 0.16
+      child.position.set(Math.sin(angle + facing) * radius + Math.sin(facing) * (reach - radius), FLOOR_Y + (piece.h * scale * (1 + lift * 0.045)) / 2 - 0.04, Math.cos(angle + facing) * radius + Math.cos(facing) * (reach - radius))
+      // On the way to the looks the ring opens, and everyone leaves to their own side.
+      const leave = smooth(0.72, 1.45, t)
+      const way = Math.sin(angle) < -0.05 ? -1 : 1
+      child.position.x += way * leave * leave * 7.5
+      child.rotation.y = way * leave * 0.55 + facing * 0.8 + Math.sin(angle) * 0.14 + story.pointer.x * (0.08 + 0.22 * lift) - swing.current * 0.16
       child.rotation.z = swing.current * 0.022
       piece.far.value = (1 - near) * 0.12
       // A narrow screen has no gaps to show the back ones in.
-      const seen = up * (tall ? smooth(0.16, 0.42, near) : 1)
+      const seen = (1 - smooth(1.2, 1.48, t)) * (tall ? smooth(0.24, 0.38, near) : 1)
       piece.material.opacity = seen
       piece.contact.opacity = seen
       child.visible = seen > 0.01

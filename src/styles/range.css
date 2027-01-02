@@ -251,3 +251,111 @@ html:has(.range[open]) { overflow: clip; }
 .size-row .range-size { min-width: 0; height: 2.75rem; padding-inline: .2rem; font-size: .9375rem; }
 .size-row[data-missing] .range-size:not(:has(:disabled)) { box-shadow: inset 0 0 0 2px #a3261f; }
 .pair .menu-list { width: 100%; }
+
+.wa-mark { width: 1.35rem; height: 1.35rem; flex: none; }
+/* Two lines are always kept, so the heading does not jump. Short phones have no room: there it is only read aloud. */
+.hero-line { min-height: 2lh; }
+@media (max-height: 700px) and (orientation: portrait) { .hero-line { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 359px) { .site-header .slab .font-display { font-size: .75rem; } }
+
+/* Home screen: the button is cut from the shirt in front, so it changes cloth and colour with it. */
+.hero-buy { container-type: inline-size; width: 100%; display: flex; align-items: center; gap: 1.2rem; min-height: 6.2rem; }
+.cloth { --ink: #fff6e8; position: relative; isolation: isolate; height: 4.5rem; border-radius: 99px; color: var(--ink); filter: drop-shadow(0 12px 14px rgb(50 25 10 / .32)); transition: translate .2s cubic-bezier(.3, 1.5, .5, 1); }
+.cloth[data-pale] { --ink: #43100f; }
+.cloth::before, .cloth-dye { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(rgb(255 255 255 / .2), transparent 38%, rgb(0 0 0 / .2)), url('/images/pop/linen.webp') 0 0 / 128px, var(--dye); background-blend-mode: normal, multiply, normal; box-shadow: inset 0 2px 1px rgb(255 255 255 / .35), inset 0 -2px 2px rgb(0 0 0 / .25), 0 5px 0 color-mix(in srgb, var(--dye) 52%, #1c0806); }
+/* The old colour stays underneath until the new one has spread over it. */
+.cloth::before { z-index: -2; transition: background-color 0s .65s, box-shadow 0s .65s; }
+.cloth-dye { z-index: -1; }
+.cloth-dye::after { content: ''; position: absolute; inset: .42rem; border-radius: inherit; border: 1.5px dashed color-mix(in srgb, var(--ink) 48%, transparent); }
+.cloth-shirt { position: absolute; left: 1rem; bottom: .55rem; width: auto; height: 5.7rem; max-width: none; pointer-events: none; transform-origin: 50% 90%; filter: drop-shadow(0 5px 5px rgb(30 12 5 / .5)) drop-shadow(0 0 1px rgb(255 245 230 / .5)); transition: rotate .35s cubic-bezier(.3, 1.6, .5, 1), scale .35s cubic-bezier(.3, 1.6, .5, 1); }
+.cloth-press { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 0 2.1rem 0 7.1rem; border-radius: inherit; text-align: left; line-height: 1.22; white-space: nowrap; cursor: pointer; }
+.cloth-press b { font-size: 1.25rem; font-weight: 650; text-shadow: 0 1px 1px rgb(0 0 0 / .25); }
+.cloth-press small { font-size: 1rem; font-weight: 550; }
+.cloth[data-pale] b { text-shadow: none; }
+.cloth:has(.cloth-press:active) { translate: 0 4px; }
+.cloth-press:focus-visible { outline: 3px solid var(--color-shahi); outline-offset: 5px; }
+.cloth-sizes { display: flex; align-items: center; gap: .4rem; height: 100%; padding: 0 1rem 0 7rem; }
+.cloth-sizes button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; border-radius: 50%; font-weight: 650; cursor: pointer; color: var(--color-shahi); background: #fdf7ea; box-shadow: inset 0 -2px 3px rgb(120 80 40 / .3), 0 2px 4px rgb(0 0 0 / .35); transition: scale .2s, background-color .2s, color .2s; }
+.cloth-sizes button:disabled { cursor: not-allowed; opacity: .6; text-decoration: line-through; }
+.cloth-sizes button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.cloth-sizes .cloth-cancel { width: 2.2rem; color: var(--ink); background: none; box-shadow: none; }
+@media (hover: hover) {
+  .cloth:has(.cloth-press:hover) { translate: 0 -3px; }
+  .cloth:has(.cloth-press:hover) .cloth-shirt { rotate: -6deg; scale: 1.1; }
+  .cloth-sizes button:enabled:hover { scale: 1.12; }
+  .cloth-sizes button:not(.cloth-cancel):enabled:hover { background: var(--color-shahi); color: var(--color-linen); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cloth-dye { animation: dye-spread .65s ease-out both; }
+  .cloth-shirt { animation: shirt-pop .6s .08s cubic-bezier(.25, 1.5, .45, 1) both; }
+  .cloth-sizes button { animation: size-pop .35s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  .cloth-sizes button:nth-child(2) { animation-delay: .05s; }
+  .cloth-sizes button:nth-child(3) { animation-delay: .1s; }
+  .cloth-sizes button:nth-child(4) { animation-delay: .15s; }
+  .cloth-sizes button:nth-child(5) { animation-delay: .2s; }
+}
+@media (prefers-reduced-motion: reduce) { .cloth, .cloth-shirt, .cloth-sizes button { transition: none; } }
+@keyframes dye-spread { from { clip-path: circle(0 at 3.6rem 50%); } to { clip-path: circle(32rem at 3.6rem 50%); } }
+@keyframes shirt-pop { from { opacity: 0; transform: translateY(45%) scale(.55) rotate(14deg); } }
+@keyframes size-pop { from { opacity: 0; scale: .3; } }
+@container (max-width: 430px) {
+  .cloth { height: 4.1rem; }
+  .cloth-shirt { left: .75rem; height: 5rem; }
+  .cloth-press { padding: 0 1.3rem 0 5.9rem; }
+  .cloth-press b { font-size: 1.125rem; }
+  .cloth-press small { font-size: .9375rem; }
+  .cloth-sizes { gap: .28rem; padding: 0 .5rem 0 5.3rem; }
+  .cloth-sizes button { width: 2.55rem; height: 2.55rem; font-size: .9375rem; }
+  .cloth-sizes .cloth-cancel { width: 1.8rem; }
+}
+@container (max-width: 345px) {
+  .cloth-shirt { left: .5rem; height: 4.5rem; }
+  .cloth-press { padding: 0 1rem 0 4.9rem; }
+  .cloth-press b { font-size: 1.0625rem; }
+  .cloth[data-step='size'] .cloth-shirt { display: none; }
+  .cloth-sizes { padding: 0 .6rem 0 .8rem; }
+}
+
+@media (max-aspect-ratio: 95/100) { .hero-buy { min-height: 5.5rem; } }
+
+/* WhatsApp: always in the corner, with a soft ring that breathes. */
+.wa-float { --s: 3.9rem; position: fixed; z-index: 15; right: calc(1.5rem + env(safe-area-inset-right)); bottom: calc(1.5rem + env(safe-area-inset-bottom)); display: grid; place-items: center; width: var(--s); height: var(--s); border-radius: 50%; color: #fff; background: #25d366; box-shadow: 0 8px 20px -4px rgb(20 60 30 / .45); transition: scale .25s cubic-bezier(.3, 1.6, .5, 1), bottom .3s; }
+.wa-float::before { content: ''; position: absolute; z-index: -1; inset: -.62rem; border-radius: 50%; background: rgb(37 211 102 / .42); }
+.wa-float .wa-mark { width: 58%; height: 58%; }
+.wa-float:active { scale: .94; }
+.wa-float:focus-visible { outline: 3px solid var(--color-shahi); outline-offset: 3px; }
+@media (hover: hover) { .wa-float:hover { scale: 1.08; } }
+@media (max-width: 1023px) { .wa-float { --s: 3.4rem; right: calc(1.25rem + env(safe-area-inset-right)); } .wa-float::before { inset: -.5rem; } }
+/* Upright screens: the sizes need the whole width, so it steps up. */
+@media (max-aspect-ratio: 95/100) { body:has(.cloth[data-step='size']) > :not(.range) .wa-float { bottom: 7.6rem; } }
+@media (prefers-reduced-motion: no-preference) { .wa-float::before { animation: wa-breathe 2.2s ease-in-out infinite; } }
+@keyframes wa-breathe { 50% { transform: scale(1.13); opacity: .5; } }
+/* Nothing to press may sit under it. */
+.foot-end { padding-right: 4.6rem; }
+@media (max-width: 359px) { body:has(.cloth[data-step='size']) > :not(.range) .wa-float { display: none; } }
+@media (max-width: 560px) and (max-aspect-ratio: 95/100) {
+  .runway-copy .button.key, #contact .closing-actions { width: calc(100% - 4.9rem); }
+  #contact .closing-actions { grid-template-columns: 1fr; }
+  #contact .closing-actions .key-light { display: none; }
+}
+@media (max-width: 359px) { .foot-end { padding: .6rem 0 4.6rem; } }
+
+/* Beside the details the photo stays in view, so its side never runs empty. */
+@media (min-width: 700px) {
+  .range-gallery { position: sticky; top: 5.4rem; }
+  .buy-actions, .pair, .range-facts { max-width: 30rem; }
+}
+/* A matching piece: its photo, with the choice and the sizes beside it. On a narrow card the sizes go below. */
+.pair { container-type: inline-size; }
+.pair-body > .size-row { grid-column: 1 / -1; margin-top: 0; }
+.pair-add { display: flex; width: 100%; justify-content: center; margin-top: 1rem; }
+@container (min-width: 25rem) {
+  .pair-body { grid-template-columns: 7rem minmax(0, 1fr); gap: .8rem 1.1rem; }
+  .pair-photo { grid-row: 1 / span 2; }
+  .pair-body > .size-row { grid-column: 2; }
+}
+/* The whole name shows, colour included, on two lines if it must. */
+.pair .pick { width: 100%; height: auto; min-height: 2.75rem; padding-block: .5rem; line-height: 1.25; text-align: left; white-space: normal; }
+/* The name stays readable where it crosses the pot; on the smallest screens the brand keeps clear of the cart. */
+@media (max-aspect-ratio: 95/100) { .turntable-controls p { text-shadow: 0 0 5px rgb(236 219 200), 0 0 12px rgb(236 219 200 / .9); } }
+@media (max-width: 330px) { .site-header .slab { padding-inline: .8rem; } .site-header .slab .font-display { font-size: .7rem; } .site-header .slab .key { padding-inline: .75rem; } }

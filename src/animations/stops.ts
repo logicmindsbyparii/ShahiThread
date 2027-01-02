@@ -6,12 +6,12 @@ import type Lenis from 'lenis'
  */
 const STOPS = {
   top: [0],
-  fabric: [0.18, 0.39, 0.59],
   looks: [0.2, 0.68],
-  flax: [0.05, 0.3, 0.5, 0.75],
   collection: [0.115],
   contact: [0.16],
 } as const
+
+const VIEW = 'shahi-view'
 
 export function stopsOf(id: string): number[] {
   const el = document.getElementById(id)
@@ -27,10 +27,10 @@ function allStops(limit: number): number[] {
   return [...stops, limit].sort((a, b) => a - b)
 }
 
-/** Moves the moment you scroll, then settles softly. */
+/** Moves the moment you scroll, then settles softly, without a long crawl at the end. */
 const ease = (t: number) => {
-  const k = Math.pow(t, 0.62)
-  return k * k * k * (k * (k * 6 - 15) + 10)
+  const k = Math.pow(t, 0.72)
+  return k * k * (3 - 2 * k)
 }
 
 /**
@@ -41,8 +41,7 @@ export function startStops(lenis: Lenis): () => void {
   const root = document.documentElement
   /** The view being shown or travelled to. */
   let current = 0
-  let started = 0
-  let length = 0
+  let asked = 0
   let queued = 0
   let width = innerWidth
 
@@ -56,8 +55,7 @@ export function startStops(lenis: Lenis): () => void {
     const distance = Math.abs(y - scrollY)
     queued = 0
     if (distance < 2) return
-    started = performance.now()
-    length = Math.min(1, 0.6 + (distance / innerHeight) * 0.12)
+    const length = Math.min(0.8, 0.48 + (distance / innerHeight) * 0.07)
     lenis.scrollTo(y, {
       lock: true,
       duration: length,
@@ -69,11 +67,16 @@ export function startStops(lenis: Lenis): () => void {
   }
   const step = (direction: number) => {
     if (lenis.isStopped) return
+    const now = performance.now()
     if (gliding()) {
-      // Scrolling on near the end of a glide runs straight into the next one.
-      if (performance.now() - started > length * 550) queued = direction
+      // Every further scroll during a glide counts; the notches of one spin of the wheel are one scroll.
+      if (now - asked > 250) {
+        asked = now
+        queued = Math.max(-2, Math.min(2, queued + direction))
+      }
       return
     }
+    asked = now
     const stops = allStops(lenis.limit)
     const near = nearest(stops)
     if (Math.abs(stops[near]! - scrollY) < 5) glide(near + direction)
@@ -161,8 +164,8 @@ export function startStops(lenis: Lenis): () => void {
   }, 60)
 
   const resize = () => {
-    // Phones change height as the address bar hides; only a real resize moves the sections.
-    if (innerWidth === width) return
+    // Phones change height as the address bar hides; there only a change of width moves the sections.
+    if (innerWidth === width && matchMedia('(pointer: coarse)').matches) return
     width = innerWidth
     lenis.resize()
     const y = allStops(lenis.limit)[current]
@@ -183,7 +186,24 @@ export function startStops(lenis: Lenis): () => void {
   addEventListener('pointermove', move, quiet)
   addEventListener('scroll', scroll, quiet)
   addEventListener('resize', resize, { signal: all.signal })
+  // After a refresh the same view is shown again; phones would otherwise start from the top.
+  const keep = () => {
+    try { sessionStorage.setItem(VIEW, String(nearest(allStops(lenis.limit)))) } catch { /* Private mode: starts at the top. */ }
+  }
+  addEventListener('pagehide', keep, quiet)
+  const visit = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+  let kept = 0
+  try { kept = visit?.type === 'reload' ? Number(sessionStorage.getItem(VIEW)) : 0; sessionStorage.removeItem(VIEW) } catch { /* As above. */ }
+  const back = requestAnimationFrame(() => {
+    const y = allStops(lenis.limit)[kept]
+    if (!kept || y === undefined || scrollY > 2) return
+    current = kept
+    lenis.scrollTo(y, { immediate: true, force: true })
+  })
   return () => {
+    cancelAnimationFrame(back)
+    // Started again at once (as in development): the view is still to be shown.
+    if (kept && scrollY < 2) try { sessionStorage.setItem(VIEW, String(kept)) } catch { /* As above. */ }
     clearInterval(timer)
     all.abort()
   }

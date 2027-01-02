@@ -1,19 +1,14 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sampleKeys, story, type Key } from '../animations/story'
 import { shared, SUN } from './shared'
+import { blow, feelPointer } from './wind'
 
 // [t, camera xyz, look-at xyz]
 const LANDSCAPE: readonly Key[] = [
   [0, 0, -0.1, 9.6, 0, -0.1, 0],
   [0.4, 0.25, 0, 8.6, 0.3, -0.05, 0],
-  [1.0, 1.15, 0.25, 1.7, 1.25, 0.28, 0],
-  [1.16, 1.2, 0.2, 0.85, 1.3, 0.3, 0],
-  [1.35, 1.02, 0.1, 0.5, 1.28, 0.3, 0],
-  [1.52, 1.5, 0.02, 0.42, 1.27, 0.27, 0],
-  [1.68, 1.45, 0.25, 0.72, 1.3, 0.3, 0],
-  [1.86, 0.7, 0.2, 2.4, 0.5, 0.0, -1],
   [2.05, 0.1, -0.08, 5.9, 0.0, -0.17, -1.6],
   [2.16, 0, -0.08, 5.9, 0, -0.17, -1.6],
   [2.3, 0.5, 0.02, 5.55, 0.3, -0.18, -1.6],
@@ -21,10 +16,7 @@ const LANDSCAPE: readonly Key[] = [
   [2.56, -0.1, -0.08, 5.9, 0, -0.17, -1.6],
   [2.7, 0.5, 0.02, 5.55, 0.3, -0.18, -1.6],
   [2.86, 0, -0.08, 5.9, 0, -0.17, -1.6],
-  [3.1, -0.2, 0, 5.2, 0.1, -0.45, -1.6],
-  [3.4, 0.45, 0.05, 4.9, 0.25, -0.45, -1.6],
-  [3.78, 0.1, 0.05, 4.8, 0.3, -0.45, -1.6],
-  [4.05, 0.1, 0.05, 4.8, 0.3, -0.45, -1.6],
+  [4, 0, -0.08, 5.9, 0, -0.17, -1.6],
   [4.25, -0.9, 0.5, 10.6, 0.1, 0, 0],
   [5.0, -0.9, 0.5, 10.6, 0.1, 0, 0],
   [5.6, 0, 0, 9.4, 0, 0, 0],
@@ -35,12 +27,6 @@ const LANDSCAPE: readonly Key[] = [
 const PORTRAIT: readonly Key[] = [
   [0, 1.75, -0.7, 15.2, 1.75, -1.22, 0],
   [0.4, 1.7, -0.4, 13, 1.7, -0.95, 0],
-  [1.0, 1.35, 0.25, 1.9, 1.35, 0.2, 0],
-  [1.16, 1.3, 0.2, 0.95, 1.35, 0.26, 0],
-  [1.35, 1.2, 0.1, 0.55, 1.35, 0.26, 0],
-  [1.52, 1.5, 0.02, 0.48, 1.33, 0.22, 0],
-  [1.68, 1.45, 0.25, 0.8, 1.35, 0.26, 0],
-  [1.86, 1.1, 0.2, 2.6, 1.05, 0.0, -1],
   [2.05, 1.06, -0.08, 9.6, 1.06, -0.8, -1.6],
   [2.16, 1.06, -0.08, 9.5, 1.06, -0.8, -1.6],
   [2.3, 1.3, 0, 9.1, 1.1, -0.8, -1.6],
@@ -48,10 +34,7 @@ const PORTRAIT: readonly Key[] = [
   [2.56, 0.9, -0.08, 9.5, 1.06, -0.8, -1.6],
   [2.7, 1.3, 0, 9.1, 1.1, -0.8, -1.6],
   [2.86, 1.06, -0.08, 9.4, 1.0, -0.8, -1.6],
-  [3.1, 0.5, 0, 8.4, 0.6, -0.9, -1.6],
-  [3.4, 0.9, 0, 8.4, 0.6, -0.9, -1.6],
-  [3.78, 0.5, 0, 8.2, 0.5, -0.9, -1.6],
-  [4.05, 0.5, 0, 8.2, 0.5, -0.9, -1.6],
+  [4, 1.06, -0.08, 9.4, 1.0, -0.8, -1.6],
   [4.25, 1.3, -0.4, 16, 1.75, -1.25, 0],
   [5.0, 1.3, -0.4, 16, 1.75, -1.25, 0],
   [5.6, 1.75, -0.6, 14.6, 1.75, -1.35, 0],
@@ -69,21 +52,23 @@ export function Director({ high }: { high: boolean }) {
 
   const scene = useThree((s) => s.scene)
   if (import.meta.env.DEV) Object.assign(window, { __three: { scene, gl, story } })
+  useEffect(feelPointer, [])
   useFrame(({ camera, size }, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05)
     if (!story.reduced) story.time += dt
     shared.uTime.value = story.time
+    blow(dt, size.width / size.height)
 
-    // Only the home stage and the hanging cloth cast shadows, and they move slowly.
+    // Only the outfits on the home screen cast shadows, and they move slowly.
     frame.current++
-    const casting = story.t < 1.12 || (story.t > 1.7 && story.t < 2.3)
+    const casting = story.t < 1.5
     gl.shadowMap.autoUpdate = false
     gl.shadowMap.needsUpdate = (casting && frame.current % 4 === 0) || casting !== wasCasting.current
     wasCasting.current = casting
 
     const jump = story.reduced || Math.abs(story.target - story.t) > 1.2
     const before = story.t
-    story.t = jump ? story.target : THREE.MathUtils.damp(story.t, story.target, 11, dt)
+    story.t = jump ? story.target : THREE.MathUtils.damp(story.t, story.target, 16, dt)
     if (story.reduced && before !== story.t) {
       gl.domElement.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' })
     }

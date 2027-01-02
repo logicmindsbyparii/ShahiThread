@@ -46,9 +46,9 @@ main { position: relative; z-index: 1; }
 
 /* A thin lit edge, as if the letters were pressed into the wall. Nothing here changes per frame. */
 .raised { color: #5a1214; text-shadow: 0 1px 0 rgb(255 246 230 / .75), 0 10px 24px rgb(90 40 15 / .16); }
-.word { display: inline-block; transform-origin: 50% 100%; animation: word-up .95s cubic-bezier(.2, 1.3, .35, 1) both; }
+.word { display: inline-block; transform-origin: 50% 100%; animation: word-up .7s cubic-bezier(.2, .8, .3, 1) both; }
 body:has(.loader:not(.done)) .word { animation-play-state: paused; }
-@keyframes word-up { from { transform: translateY(.5em) rotateX(-95deg); opacity: 0; } }
+@keyframes word-up { from { transform: translateY(.25em); opacity: 0; } }
 
 /* Soft light behind copy that sits over the 3D scene. */
 .veil { position: relative; isolation: isolate; }
@@ -82,7 +82,7 @@ body:has(.loader:not(.done)) .word { animation-play-state: paused; }
 .needle .thread { position: absolute; left: 6.25px; top: 0; width: 1.5px; height: 100%; background: currentColor; transform-origin: top; transform: scaleY(0); }
 .needle svg { position: absolute; left: 0; top: -6px; }
 
-.loader { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 1.75rem; background: #e6d5b8; transition: opacity .9s ease, visibility .9s; }
+.loader { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 1.75rem; background: #e6d5b8; transition: opacity .6s ease, visibility .6s; }
 .loader.done { opacity: 0; visibility: hidden; }
 
 /* Plain page for browsers without WebGL: everything is laid out, nothing is pinned. */
@@ -90,11 +90,9 @@ body:has(.loader:not(.done)) .word { animation-play-state: paused; }
 .static-world section { height: auto; }
 .static-world .pin { position: relative; height: auto; min-height: 0; padding-block: 5rem; }
 .static-world #top .pin, .static-world #looks .pin { min-height: 100svh; }
-.static-world #fabric .stack { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 3rem; align-items: start; background: var(--color-linen); }
-.static-world #fabric .stack > *, .static-world #looks .stack > * { grid-area: auto; }
+.static-world #looks .stack > * { grid-area: auto; }
 .static-world #looks .stack { gap: 3rem; }
 .static-world .veil::before { display: none; }
-.static-world #fabric .display { font-size: clamp(2.6rem, 4vw, 4rem); }
 .static-world .track { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2.5rem 0; }
 .static-world .track li { width: auto; display: block; }
 .static-world .track .display { font-size: clamp(2.6rem, 4vw, 4rem); }
@@ -126,7 +124,6 @@ body:has(.loader:not(.done)) .word { animation-play-state: paused; }
 
   .look-title { max-width: 9ch; }
   .needle { display: none; }
-  #flax .display { font-size: 4rem; }
   .callout b { width: 20px; }
   .callout.right span { left: 32px; }
   .callout.left span { right: 32px; }
@@ -137,16 +134,11 @@ body:has(.loader:not(.done)) .word { animation-play-state: paused; }
   #looks .pin { padding-top: 3.5rem; }
 }
 
-/* Close-up weave behind words on upright screens needs a stronger light. */
-@media not (min-aspect-ratio: 95/100) {
-  #fabric .veil::before { inset: -50% -40%; background: radial-gradient(closest-side, rgb(245 236 220 / .97), rgb(245 236 220 / .93) 58%, rgb(245 236 220 / 0)); }
-}
 /* Small sideways screens: words share the left with the pot, so light falls across it. */
 @media (min-aspect-ratio: 95/100) and (max-width: 1023px) {
   #top .pin::before, #looks .pin::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 62%; pointer-events: none; background: linear-gradient(90deg, rgb(236 219 200 / .94) 55%, rgb(236 219 200 / 0)); }
   .static-world .pin::before { display: none; }
   #looks .look-title, #looks .body { max-width: 33vw; }
-  #flax .veil::before { background: radial-gradient(closest-side, rgb(245 236 220 / .97), rgb(245 236 220 / .9) 58%, rgb(245 236 220 / 0)); }
 }
 
 /* Phones: the main button spans the screen, where a thumb can reach it. */
@@ -159,3 +151,5 @@ body:has(.loader:not(.done)) .word { animation-play-state: paused; }
   .body { font-size: 1.3rem; }
   .callout span { font-size: 1.05rem; }
 }
+/* Kept on a layer of its own, so the first moment of a scroll does not have to paint it. */
+.hero-copy { will-change: transform, opacity; }

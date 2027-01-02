@@ -1,6 +1,6 @@
 /**
  * Story time. Integer part = section, fraction = position inside it:
- * 0 hero, 1 weave, 2 garments, 3 flax, 4 collection, 5 closing.
+ * 0 to 2 home, 2 to 3 garments, 4 collection, 5 closing.
  * Everything in the 3D world is a pure function of `t`, so it always reverses cleanly.
  * These values change every frame, so they live here and never in React state.
  */
@@ -23,29 +23,31 @@ export const story = {
   pointerTarget: { x: 0, y: 0 },
 }
 
-export const SECTION_IDS = ['top', 'fabric', 'looks', 'flax', 'collection', 'contact'] as const
+/** Each section, where its chapter begins and how long it is. */
+const SECTIONS = [['top', 0, 2], ['looks', 2, 1], ['collection', 4, 1], ['contact', 5, 1]] as const
 
 /** Calm viewing positions used when reduced motion is requested. */
-const RESTS = [0, 1.3, 2.2, 2.66, 3.05, 3.3, 3.5, 3.74, 5.6]
+const RESTS = [0, 2.2, 2.66, 5.6]
 
 export function readStory(): void {
   const y = window.scrollY
   const vh = window.innerHeight
-  const tops = SECTION_IDS.map((id) => document.getElementById(id)?.offsetTop ?? 0)
+  const tops = SECTIONS.map(([id]) => document.getElementById(id)?.offsetTop ?? 0)
   let index = 0
   for (let i = 0; i < tops.length; i++) if (y >= tops[i]! - 1) index = i
   const start = tops[index]!
   const closing = document.getElementById('contact')?.offsetHeight ?? vh
   const end = index === tops.length - 1 ? start + Math.max(closing - vh, 1) : tops[index + 1]!
-  let t = index + Math.min(Math.max((y - start) / (end - start), 0), 1)
-  story.covered = index === 4 && tops[5]! - y > vh
-  story.sliding = !story.covered && y + vh > tops[4]! + 2 && y < tops[5]! - 2
+  const was = story.covered
+  let t = SECTIONS[index]![1] + Math.min(Math.max((y - start) / (end - start), 0), 1) * SECTIONS[index]![2]
+  story.covered = index === 2 && tops[3]! - y > vh
+  story.sliding = !story.covered && y + vh > tops[2]! + 2 && y < tops[3]! - 2
   // The closing section only becomes its own chapter as it slides into view.
-  if (index === 4 && !story.covered) t = 5
+  if (index === 2 && !story.covered) t = 5
   if (story.reduced) t = RESTS.reduce((best, r) => (Math.abs(r - t) < Math.abs(best - t) ? r : best), 0)
   story.target = t
   // Nothing is visible, so move the camera on without animating it.
-  if (story.covered) story.t = t
+  if (story.covered || (was && index < 2)) story.t = t
 }
 
 export const smooth = (a: number, b: number, x: number): number => {

@@ -44,7 +44,7 @@ function CouponBox({ lines }: { lines: readonly Line[] }) {
     const { pieces, off } = due(lines, coupon)
     return (
       <div className="coupon-on">
-        <p role="status">{off ? `${coupon.code} is on. You save ${priceOf(off)}.` : `${coupon.code} needs ${priceOf(coupon.min - pieces)} more in your bag.`}</p>
+        <p role="status">{off ? `${coupon.code} is on. You save ${priceOf(off)}.` : `${coupon.code} needs ${priceOf(coupon.min - pieces)} more in your cart.`}</p>
         <button type="button" onClick={() => setCoupon(null)} aria-label={`Remove ${coupon.code}`} className="shop-link">Remove</button>
       </div>
     )
@@ -70,7 +70,7 @@ export function Bag({ title }: { title: Ref<HTMLHeadingElement> }) {
   const { lines } = useShop()
   return (
     <div className="mx-auto max-w-[46rem]">
-      <h2 ref={title} id="range-title" tabIndex={-1} className="display raised look-title">Your bag</h2>
+      <h2 ref={title} id="range-title" tabIndex={-1} className="display raised look-title">Your cart</h2>
       {!lines.length ? (
         <>
           <p className="body mt-4">Nothing here yet. Choose a piece and a size to start.</p>

@@ -2,11 +2,10 @@ import { Component, lazy, Suspense, useCallback, useEffect, useState, type React
 import { lockScroll, useScroll } from './animations/useScroll'
 import { Closing } from './components/Closing'
 import { Collection } from './components/Collection'
-import { Fabric } from './components/Fabric'
-import { FlaxStory } from './components/FlaxStory'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
+import { WhatsAppFloat } from './components/WhatsAppFloat'
 import { Loader } from './components/Loader'
 import { Looks } from './components/Looks'
 import { Needle } from './components/Needle'
@@ -39,6 +38,8 @@ export default function App() {
   const { view } = useShop()
   const done = ready || !webgl
   const onReady = useCallback(() => setReady(true), [])
+  // The count starts again for each batch of pictures; the line only ever moves forward.
+  const onProgress = useCallback((percent: number) => setProgress((p) => Math.max(p, percent)), [])
   const onFail = useCallback(() => setFailed(true), [])
 
   useScroll(reduced, webgl)
@@ -49,7 +50,7 @@ export default function App() {
       {webgl && (
         <SceneGuard onFail={onFail}>
           <Suspense fallback={null}>
-            <Experience quality={quality} onReady={onReady} onProgress={setProgress} />
+            <Experience quality={quality} onReady={onReady} onProgress={onProgress} />
           </Suspense>
         </SceneGuard>
       )}
@@ -57,14 +58,13 @@ export default function App() {
       <Header />
       <main key={webgl ? '3d' : 'static'}>
         <Hero reduced={reduced} webgl={webgl} />
-        <Fabric reduced={reduced} />
         <Looks reduced={reduced} webgl={webgl} />
-        <FlaxStory reduced={reduced} />
         <Collection reduced={reduced} webgl={webgl} />
         <Closing webgl={webgl} />
       </main>
       <Footer webgl={webgl} reduced={reduced} quality={quality} />
       <Needle />
+      <WhatsAppFloat />
       {view && <Shop view={view} />}
     </div>
   )

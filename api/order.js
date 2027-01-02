@@ -43,15 +43,15 @@ export async function POST(request) {
   if (typeof customer === 'string') return reply(400, { error: customer })
 
   const lines = Array.isArray(body.lines) ? body.lines : []
-  if (!lines.length || lines.length > MAX_LINES) return reply(400, { error: 'Your bag is empty or too full for one order.' })
+  if (!lines.length || lines.length > MAX_LINES) return reply(400, { error: 'Your cart is empty or too full for one order.' })
   const gone = lines.find((l) => isSoldOut(l?.id, l?.size))
-  if (gone) return reply(409, { error: `${nameOf(ITEMS.find((x) => x.id === gone.id))} in size ${gone.size} has sold out. Please remove it from your bag and try again.`, gone: { id: gone.id, size: gone.size } })
+  if (gone) return reply(409, { error: `${nameOf(ITEMS.find((x) => x.id === gone.id))} in size ${gone.size} has sold out. Please remove it from your cart and try again.`, gone: { id: gone.id, size: gone.size } })
   let total
   try {
     // The amount is always worked out here, never taken from the browser.
     total = totalOf(lines)
   } catch {
-    return reply(400, { error: 'Something in your bag is no longer on sale. Please remove it and try again.' })
+    return reply(400, { error: 'Something in your cart is no longer on sale. Please remove it and try again.' })
   }
 
   const rule = body.coupon ? couponFor(body.coupon) : null

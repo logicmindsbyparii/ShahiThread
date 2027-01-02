@@ -95,7 +95,7 @@ export function Outfit({ title }: { title: Ref<HTMLHeadingElement> }) {
   const add = () => {
     setAsked(true)
     if (!a || !b) return setNote('Please choose a size for both pieces.')
-    setNote(addBoth([shirt.id, a.name], [trouser.id, b.name]) ? 'Both pieces are in your bag.' : 'Your bag is full. Please order these pieces first.')
+    setNote(addBoth([shirt.id, a.name], [trouser.id, b.name]) ? 'Both pieces are in your cart.' : 'Your cart is full. Please order these pieces first.')
   }
   const change = (part: 'shirt' | 'trouser') => (s: string) => { setSizes({ ...sizes, [part]: s }); setNote('') }
 
@@ -114,8 +114,8 @@ export function Outfit({ title }: { title: Ref<HTMLHeadingElement> }) {
         <Part label="Trousers" choices={parts.trousers} chosen={trouser} size={sizes.trouser} onPick={(r) => pick({ trouser: r.id })} onSize={change('trouser')} missing={asked && !b} />
         <p role="status" className="mt-3 min-h-6 font-semibold text-shahi">{note}</p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-          <button type="button" onClick={add} className="button key">{a && b ? `Add both, ${priceOf(a.price! + b.price!)}` : 'Add both to bag'}</button>
-          <button type="button" onClick={() => openShop({ page: 'bag' })} className="shop-link">See your bag</button>
+          <button type="button" onClick={add} className="button key">{a && b ? `Add both, ${priceOf(a.price! + b.price!)}` : 'Add both to cart'}</button>
+          <button type="button" onClick={() => openShop({ page: 'bag' })} className="shop-link">See your cart</button>
           <Share name="My outfit from Shahi Thread" path={`/outfit?shirt=${shirt.id}&trouser=${trouser.id}`} />
         </div>
       </div>

@@ -5,15 +5,11 @@ import gsap from 'gsap'
 import * as THREE from 'three'
 import { story } from '../animations/story'
 import type { Quality } from '../hooks/useDevice'
-import { Cloth } from './Cloth'
 import { Courtyard } from './Courtyard'
 import { Director } from './Director'
-
-import { Flax } from './Flax'
 import { Garments } from './Garments'
 import { PhotoRings } from './PhotoRings'
 import { Showroom } from './Showroom'
-import { Weave } from './Weave'
 
 /**
  * Renders from the same GSAP ticker as the scroll, and rests when nothing can be seen.
@@ -150,10 +146,7 @@ export default function Experience({ quality, onReady, onProgress }: { quality: 
         <Suspense fallback={null}>
           <Courtyard quality={quality} />
           <Showroom quality={quality} />
-          <Cloth quality={quality} />
-          <Weave quality={quality} />
           <Garments quality={quality} />
-          <Flax quality={quality} />
           <PhotoRings quality={quality} />
           <Warm onReady={onReady} />
         </Suspense>

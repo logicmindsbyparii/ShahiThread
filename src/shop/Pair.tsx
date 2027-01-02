@@ -16,7 +16,7 @@ export function Pair({ item, size, needSize, say }: { item: RangeItem; size: Ran
   const add = () => {
     if (!size) return needSize()
     if (!second) return setMissing(true)
-    say(addBoth([item.id, size.name], [match.id, second.name]) ? 'Both pieces are in your bag.' : 'Your bag is full. Please order these pieces first.')
+    say(addBoth([item.id, size.name], [match.id, second.name]) ? 'Both pieces are in your cart.' : 'Your cart is full. Please order these pieces first.')
   }
   return (
     <section aria-label="Complete the look" className="pair">
@@ -28,10 +28,10 @@ export function Pair({ item, size, needSize, say }: { item: RangeItem; size: Ran
             <Menu label="Matching piece" value={match.id} options={choices.map((c) => [c.id, c.name])} onPick={(v) => { setId(v); setOther(''); setMissing(false) }} />
           ) : <p className="font-semibold">{match.name}</p>}
         </div>
+        <SizeRow item={match} size={other} onSize={(s) => { setOther(s); setMissing(false) }} missing={missing} />
       </div>
-      <SizeRow item={match} size={other} onSize={(s) => { setOther(s); setMissing(false) }} missing={missing} />
       {missing && <p role="alert" className="mt-2 font-semibold text-shahi">{match.kind === 'Trousers' ? 'Choose a size for the trousers too.' : 'Choose a size for the shirt too.'}</p>}
-      <button type="button" onClick={add} className="button key key-light mt-3">{size && second ? `Add both, ${priceOf(size.price! + second.price!)}` : 'Add both to bag'}</button>
+      <button type="button" onClick={add} className="button key key-light pair-add">{size && second ? `Add both, ${priceOf(size.price! + second.price!)}` : 'Add both to cart'}</button>
     </section>
   )
 }

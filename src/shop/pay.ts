@@ -24,7 +24,7 @@ export async function placeOrder(lines: readonly Line[], customer: Customer, met
   const data = await res?.json().catch(() => null)
   if (!res?.ok || !data) {
     const gone = data?.gone
-    throw new Error(gone ? `${pieceOf(gone.id).name} in size ${gone.size} has sold out. Please remove it from your bag and try again.` : data?.error ?? 'We could not reach the shop. Please check your connection and try again.')
+    throw new Error(gone ? `${pieceOf(gone.id).name} in size ${gone.size} has sold out. Please remove it from your cart and try again.` : data?.error ?? 'We could not reach the shop. Please check your connection and try again.')
   }
   return data
 }

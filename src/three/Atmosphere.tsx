@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { smooth, story } from '../animations/story'
+import { wind } from './wind'
 
 function canvasTexture(width: number, height: number, draw: (c: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement('canvas')
@@ -58,7 +59,7 @@ export function Atmosphere({ count }: { count: number }) {
     made.seeds.forEach(([a, b, c, d], i) => {
       const rise = (b + story.time * (0.012 + 0.016 * c)) % 1
       const swirl = story.time * (0.25 + 0.3 * d) + a * 30
-      p.setXYZ(i, -3.6 + a * 7.2 + Math.sin(swirl) * 0.3, -1.8 + rise * 4.2, -1.5 + d * 6 + Math.cos(swirl) * 0.3)
+      p.setXYZ(i, -3.6 + ((((a + wind.carried * (0.6 + c)) % 1) + 1) % 1) * 7.2 + Math.sin(swirl) * 0.3, -1.8 + rise * 4.2, -1.5 + d * 6 + Math.cos(swirl) * 0.3)
     })
     p.needsUpdate = true
     shafts.current?.children.forEach((child, i) => {

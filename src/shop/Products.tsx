@@ -43,9 +43,9 @@ function Chosen({ item, title }: { item: RangeItem; title: Ref<HTMLHeadingElemen
   }
   const add = (then: 'stay' | 'bag') => {
     if (!size) return needSize()
-    if (!addToBag(item.id, size.name, then === 'bag')) setNote('Your bag is full. Please order these pieces first.')
+    if (!addToBag(item.id, size.name, then === 'bag')) setNote('Your cart is full. Please order these pieces first.')
     else if (then === 'bag') openShop({ page: 'bag' })
-    else setNote(`Size ${size.name} is in your bag.`)
+    else setNote(`Size ${size.name} is in your cart.`)
   }
   return (
     <div className="range-chosen">
@@ -73,7 +73,7 @@ function Chosen({ item, title }: { item: RangeItem; title: Ref<HTMLHeadingElemen
         {!gone && item.price !== null && (
           <div className="buy-actions">
             <button type="button" onClick={() => add('bag')} className="button key">Buy now</button>
-            <button type="button" onClick={() => add('stay')} className="button key key-light">Add to bag</button>
+            <button type="button" onClick={() => add('stay')} className="button key key-light">Add to cart</button>
           </div>
         )}
         <div className="mt-3 flex flex-wrap gap-x-6">

@@ -1,15 +1,13 @@
-import { useEffect, useState, type RefObject } from 'react'
+import { useEffect, useSyncExternalStore, type RefObject } from 'react'
 import { outfits, turntable } from '../three/turntable'
+
+const watch = (f: () => void) => { turntable.watchers.add(f); return () => { turntable.watchers.delete(f) } }
+/** Which outfit stands in front now. */
+export const useFront = () => useSyncExternalStore(watch, () => turntable.front)
 
 /** The name of the outfit in front. */
 export function TurntableName({ className }: { className: string }) {
-  const [front, setFront] = useState(turntable.front)
-  useEffect(() => {
-    turntable.onChange = setFront
-    return () => {
-      turntable.onChange = null
-    }
-  }, [])
+  const front = useFront()
   return (
     <div className={`turntable-controls ${className}`}>
       <p key={front} className="arrive text-center text-base font-semibold leading-snug text-shahi wide:w-[22rem] wide:text-lg">{outfits[front]!.name}</p>
