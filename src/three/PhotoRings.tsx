@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { story } from '../animations/story'
 import type { Quality } from '../hooks/useDevice'
+import { rings as prints } from './rings'
 import { shared } from './shared'
 
 /** Two rings of eight prints, one above the other. */
@@ -15,7 +16,7 @@ const GLIDE = 1.5
 
 // Colours are written straight to the screen, so they are plain sRGB.
 const VERTEX = /* glsl */ `
-  uniform float uTime, uFlow, uGust;
+  uniform float uTime, uFlow, uGust, uHot, uLift;
   attribute float aIndex;
   varying vec2 vUv;
   varying float vTile, vFold, vDepth;
@@ -33,7 +34,8 @@ const VERTEX = /* glsl */ `
     float wave = sin(p1) * amp + sin(p2) * amp * .4;
     vFold = cos(p1) * amp * 5. - cos(p2) * amp * 3.6;
     float b = a + position.x * w / r;
-    float reach = r + wave + uGust * loose * .1;
+    // The print being pointed at comes forward.
+    float reach = r + wave + uGust * loose * .1 + uLift * .2 * (1. - step(.5, abs(aIndex - uHot)));
     vec3 p = vec3(sin(b) * reach, (.5 - ring) * 1.76 + position.y * h, cos(b) * reach);
     vNormalW = normalize(mat3(modelMatrix) * vec3(sin(b) - cos(b) * vFold * .5, 0., cos(b) + sin(b) * vFold * .5));
     vec4 world = modelMatrix * vec4(p, 1.);
@@ -101,7 +103,7 @@ export function PhotoRings({ quality }: { quality: Quality }) {
 
   const made = useMemo(() => {
     map.anisotropy = 8
-    const uniforms = { uMap: { value: map }, uTime: shared.uTime, uFlow: { value: 0 }, uGust: { value: 0 } }
+    const uniforms = { uMap: { value: map }, uTime: shared.uTime, uFlow: { value: 0 }, uGust: { value: 0 }, uHot: { value: -1 }, uLift: { value: 0 } }
     const room = { uCentre: { value: new THREE.Vector2() }, uAspect: { value: 1 } }
     const sheet = new THREE.PlaneGeometry(1, 1, high ? 28 : 18, high ? 28 : 18)
     const geometry = new THREE.InstancedBufferGeometry()
@@ -128,6 +130,41 @@ export function PhotoRings({ quality }: { quality: Quality }) {
     [made],
   )
 
+  // Finds the print under a screen point from the four corners of each one facing you, a little generous so a tap in the gap still counts.
+  const { camera, size: view } = useThree()
+  useEffect(() => {
+    const corner = new THREE.Vector3()
+    prints.pick = (x, y) => {
+      const group = rings.current
+      if (!group || !root.current?.visible) return -1
+      let best = -1
+      let nearest = 0.3
+      for (let i = 0; i < COUNT; i++) {
+        const low = i >= PER_TURN
+        const a = (((i % PER_TURN) + made.uniforms.uFlow.value * (low ? -1 : 1)) * Math.PI * 2) / PER_TURN
+        if (Math.cos(a) < nearest) continue
+        const middle = low ? -0.88 : 0.88
+        const at = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([sx, sy]) => {
+          const b = a + (sx! * 0.73) / 1.84
+          group.localToWorld(corner.set(Math.sin(b) * 1.84, middle + sy! * 0.89, Math.cos(b) * 1.84)).project(camera)
+          return [(corner.x * 0.5 + 0.5) * view.width, (0.5 - corner.y * 0.5) * view.height] as const
+        })
+        const inside = at.every(([px, py], k) => {
+          const [qx, qy] = at[(k + 1) % 4]!
+          return (qx - px) * (y - py) - (qy - py) * (x - px) >= 0
+        })
+        if (inside) {
+          best = i
+          nearest = Math.cos(a)
+        }
+      }
+      return best
+    }
+    return () => {
+      prints.pick = () => -1
+    }
+  }, [camera, view, made])
+
   useFrame(({ size }, delta) => {
     if (!root.current || !rings.current) return
     const shown = story.t > 4.2
@@ -145,13 +182,16 @@ export function PhotoRings({ quality }: { quality: Quality }) {
     const moved = story.t - last.current
     last.current = story.t
     if (!story.reduced) {
-      clock.current += dt
+      // It waits at the next rest while a print is being pointed at.
+      if (prints.hot < 0 || clock.current % EVERY < GLIDE) clock.current += dt
       const step = Math.floor(clock.current / EVERY)
       const x = Math.min(1, (clock.current - step * EVERY) / GLIDE)
       u.uFlow.value = (step + x * x * x * (x * (x * 6 - 15) + 10)) % PER_TURN
       const push = Math.min(1, Math.abs(moved / Math.max(dt, 0.001)) * 0.8)
       u.uGust.value = THREE.MathUtils.damp(u.uGust.value, push, push > u.uGust.value ? 6 : 1.6, dt)
     }
+    if (prints.hot >= 0) u.uHot.value = prints.hot
+    u.uLift.value = THREE.MathUtils.damp(u.uLift.value, prints.hot >= 0 ? 1 : 0, 9, dt)
     rings.current.position.set(middle, tall ? -0.4 : -0.24, 0)
     rings.current.scale.setScalar(tall ? Math.min(1.17, aspect * 2.15) : Math.min(1.03, aspect * 0.56))
     rings.current.rotation.set(-story.pointer.y * 0.06, story.pointer.x * 0.22 - (tall ? 0 : Math.atan2(middle, 9.4)), 0)

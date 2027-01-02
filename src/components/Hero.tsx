@@ -3,7 +3,7 @@ import { useSectionTimeline } from '../animations/useSteps'
 import { go } from './Header'
 import { TurntableName, useTurntableDrag } from './Turntable'
 
-const TITLE = ['Every', 'thread', 'tells', 'a', 'Shahi', 'story']
+const TITLE = 'Every thread tells a Shahi story'
 
 export function Hero({ reduced, webgl }: { reduced: boolean; webgl: boolean }) {
   const ref = useRef<HTMLElement>(null)
@@ -22,7 +22,7 @@ export function Hero({ reduced, webgl }: { reduced: boolean; webgl: boolean }) {
           {webgl && <TurntableName className="mb-4 wide:absolute wide:bottom-7 wide:left-[74%] wide:mb-0 wide:-translate-x-1/2 [@media(max-height:500px)]:bottom-1!" />}
           <div className="hero-copy">
           <h1 className="display headline raised">
-              {TITLE.map((word, i) => (
+              {TITLE.split(' ').map((word, i) => (
                 <Fragment key={word}>
                   <span className="word" style={{ animationDelay: `${0.25 + i * 0.11}s` }}>{word}</span>{' '}
                 </Fragment>

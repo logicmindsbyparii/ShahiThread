@@ -17,6 +17,8 @@ export const story = {
   /** Set once the scene is compiled and the loader lifts. */
   started: false,
   reduced: false,
+  /** True while the product sheet hides everything. */
+  paused: false,
   pointer: { x: 0, y: 0 },
   pointerTarget: { x: 0, y: 0 },
 }

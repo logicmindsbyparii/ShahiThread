@@ -1,10 +1,11 @@
 import { lazy, Suspense, useRef, useState } from 'react'
-import { enquiryLink, products, type Product } from '../data/site'
+import { priceFrom, products, range, type Product } from '../data/site'
+import { openShop } from '../shop/store'
 
 const RunwayScene = lazy(() => import('../three/RunwayScene'))
 
-const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
-const priceOf = (p: Product) => (p.price === null ? 'Price on request' : rupees.format(p.price))
+/** Opens the product, in its first colour. */
+const see = (p: Product) => openShop({ page: 'products', item: range.find((r) => r.id.startsWith(p.id)) ?? null })
 const photoOf = (p: Product) => `/images/${p.crop === 'look' ? `${p.image}-large` : `${p.crop}-${p.image}`}.webp`
 
 function Runway({ onFail }: { onFail: () => void }) {
@@ -26,12 +27,12 @@ function Runway({ onFail }: { onFail: () => void }) {
             <div key={p.id} className="arrive">
               <h3 className="display raised look-title">{p.name}</h3>
               <p className="body mt-4">{p.detail}</p>
-              <p className="mt-1 text-[1.0625rem] font-semibold text-shahi">{priceOf(p)}</p>
+              <p className="mt-1 text-[1.0625rem] font-semibold text-shahi">{priceFrom(p.price)}</p>
             </div>
           )}
           <div className="mt-6 flex items-center gap-4">
             {p && (
-              <a href={enquiryLink(p.name)} target="_blank" rel="noreferrer" aria-label={`Enquire about ${p.name} on WhatsApp`} className="button key">Enquire</a>
+              <button type="button" onClick={() => see(p)} aria-label={`See and buy ${p.name}`} className="button key cursor-pointer">See and buy</button>
             )}
           </div>
         </div>
@@ -49,12 +50,12 @@ function Grid() {
         {products.map((p) => (
           <li key={p.id}>
             <div className="grid h-[28rem] place-items-center p-6" style={{ background: p.ground }}>
-              <img src={photoOf(p)} alt={`${p.name}: ${p.detail.toLowerCase()}`} loading="lazy" className="max-h-[25rem] max-w-full object-contain" />
+              <img src={photoOf(p)} alt={`${p.name}: ${p.detail}`} loading="lazy" className="max-h-[25rem] max-w-full object-contain" />
             </div>
             <h3 className="mt-5 text-xl font-semibold text-shahi">{p.name}</h3>
             <p className="mt-1">{p.detail}</p>
-            <p className="mt-1">{priceOf(p)}</p>
-            <a href={enquiryLink(p.name)} target="_blank" rel="noreferrer" aria-label={`Enquire about ${p.name} on WhatsApp`} className="button key mt-5">Enquire</a>
+            <p className="mt-1">{priceFrom(p.price)}</p>
+            <button type="button" onClick={() => see(p)} aria-label={`See and buy ${p.name}`} className="button key mt-5 cursor-pointer">See and buy</button>
           </li>
         ))}
       </ul>

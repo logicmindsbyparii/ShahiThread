@@ -34,7 +34,7 @@ function Loop() {
     const ceiling = gl.getPixelRatio()
     const floor = Math.min(0.7, ceiling)
     const tick = (time: number) => {
-      if (story.covered || document.hidden) {
+      if (story.covered || story.paused || document.hidden) {
         last = 0
         return
       }

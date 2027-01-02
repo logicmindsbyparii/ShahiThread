@@ -10,6 +10,8 @@ import { Hero } from './components/Hero'
 import { Loader } from './components/Loader'
 import { Looks } from './components/Looks'
 import { Needle } from './components/Needle'
+import { Shop } from './shop/Shop'
+import { useShop } from './shop/store'
 import { useDevice } from './hooks/useDevice'
 
 const Experience = lazy(() => import('./three/Experience'))
@@ -34,6 +36,7 @@ export default function App() {
   const [ready, setReady] = useState(false)
   const [progress, setProgress] = useState(0)
   const webgl = supported && !failed
+  const { view } = useShop()
   const done = ready || !webgl
   const onReady = useCallback(() => setReady(true), [])
   const onFail = useCallback(() => setFailed(true), [])
@@ -62,6 +65,7 @@ export default function App() {
       </main>
       <Footer webgl={webgl} reduced={reduced} quality={quality} />
       <Needle />
+      {view && <Shop view={view} />}
     </div>
   )
 }

@@ -1,14 +1,16 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { useSectionTimeline } from '../animations/useSteps'
 import { callouts, shirtColours } from '../data/site'
+import { openShop } from '../shop/store'
 import { calloutElements, setShirtColour } from '../three/live'
 
-function Swatches() {
+/** Each look has its own, so changing her shirt leaves his alone. */
+function Swatches({ look }: { look: 'woman' | 'man' }) {
   const [chosen, setChosen] = useState(0)
   const group = useRef<HTMLDivElement>(null)
   const pick = (i: number) => {
     setChosen(i)
-    setShirtColour(shirtColours[i]!.hex)
+    setShirtColour(look, shirtColours[i]!.hex)
   }
   const onKey = (e: KeyboardEvent) => {
     const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
@@ -20,12 +22,13 @@ function Swatches() {
   }
   return (
     <div className="mt-6">
-      <p className="font-semibold text-shahi" aria-live="polite">Shirt in {shirtColours[chosen]!.name}</p>
-      <div ref={group} role="radiogroup" aria-label="Shirt colour" onKeyDown={onKey} className="-ml-1.5 mt-1 flex gap-1">
+      <p className="font-semibold text-shahi" aria-live="polite">{`Shirt in ${shirtColours[chosen]!.name}`}</p>
+      <div ref={group} role="radiogroup" aria-label={look === 'woman' ? 'Her shirt colour' : 'His shirt colour'} onKeyDown={onKey} className="-ml-1.5 mt-1 flex gap-1">
         {shirtColours.map((c, i) => (
           <button key={c.id} type="button" role="radio" aria-checked={i === chosen} aria-label={c.name} tabIndex={i === chosen ? 0 : -1} className="swatch" style={{ ['--c' as string]: c.hex ?? '#4b2f1f' }} onClick={() => pick(i)} />
         ))}
       </div>
+      <button type="button" onClick={() => openShop({ page: 'outfit' })} className="shop-link mt-1">Make your own outfit</button>
     </div>
   )
 }
@@ -36,7 +39,6 @@ export function Looks({ reduced, webgl }: { reduced: boolean; webgl: boolean }) 
     tl.fromTo('.look-w', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.07, ease: 'power2.out' }, 0.07)
     tl.to('.look-w', { autoAlpha: 0, y: -40, duration: 0.06 }, 0.47)
     tl.fromTo('.look-m', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.07, ease: 'power2.out' }, 0.62)
-    tl.fromTo('.look-swatches', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, 0.09)
   }, reduced)
   return (
     <section ref={ref} id="looks" aria-labelledby="looks-title" className="relative h-[560vh]">
@@ -48,13 +50,14 @@ export function Looks({ reduced, webgl }: { reduced: boolean; webgl: boolean }) 
             <div className="look-w">
               <h3 className="display raised look-title">For her, an easy walk</h3>
               <p className="body mt-4 narrow:hidden">A roll-sleeve shirt over wide-leg trousers, loose enough for the air to move through.</p>
+              {webgl && <Swatches look="woman" />}
             </div>
             <div className="look-m">
               <h3 className="display raised look-title">For him, a slow evening</h3>
               <p className="body mt-4 narrow:hidden">A camp-collar shirt with short turned sleeves, over pleated straight trousers.</p>
+              {webgl && <Swatches look="man" />}
             </div>
           </div>
-          {webgl && <div className="look-swatches"><Swatches /></div>}
         </div>
         {webgl && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">

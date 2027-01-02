@@ -87,7 +87,7 @@ function Look({ which, quality }: { which: 'woman' | 'man'; quality: Quality }) 
     mesh.current.visible = visible
     material.opacity = shown
     const dt = Math.min(delta, 0.05)
-    const target = shirtColour.hex
+    const target = shirtColour[which]
     if (target) colour.value.lerp(dye.set(target), mix.value < 0.02 ? 1 : 1 - Math.exp(-6 * dt))
     mix.value = THREE.MathUtils.damp(mix.value, target ? 1 : 0, 6, dt)
 

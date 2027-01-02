@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { scrollToId } from '../animations/useScroll'
 import { enquiryLink, site } from '../data/site'
+import { BagKey } from '../shop/BagKey'
+import { openShop } from '../shop/store'
 
 export const navLinks = [
   { id: 'fabric', label: 'Fabric' },
@@ -19,7 +21,7 @@ export function go(id: string) {
 const LAYERS = [-3, -2, -1, 0, 1, 2, 3]
 
 /** The logo mark cut from thick card: it leans with the pointer and turns once at every new section. */
-function SolidMark({ turns }: { turns: number }) {
+export function SolidMark({ turns }: { turns: number }) {
   return (
     <span className="solid" aria-hidden="true">
       <span className="solid-turn" style={{ ['--turns' as string]: turns }}>
@@ -98,20 +100,23 @@ export function Header() {
   return (
     <header ref={header} className="site-header fixed z-20 text-shahi">
       <div className="slab flex items-center justify-between px-5 md:px-12">
-        <a href="#top" onClick={go('top')} className="flex min-h-11 items-center gap-3">
+        <a href="#top" onClick={go('top')} className="flex min-h-11 items-center gap-2 sm:gap-3">
           <SolidMark turns={section.turns} />
-          <span className="text-lg whitespace-nowrap font-display uppercase leading-none tracking-[.04em] md:text-[1.375rem]">{site.name}</span>
+          <span className="whitespace-nowrap font-display text-[clamp(.78rem,4.3vw,1.125rem)] uppercase leading-none tracking-[.04em] lg:text-[1.375rem]">{site.name}</span>
         </a>
+        <div className="flex items-center gap-2.5 md:hidden">
+        <BagKey />
         <button
           ref={toggle}
           type="button"
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen((v) => !v)}
-          className="key min-h-10 cursor-pointer px-4 text-base font-semibold md:hidden"
+          className="key min-h-10 cursor-pointer px-4 text-base font-semibold"
         >
           {open ? 'Close' : 'Menu'}
         </button>
+        </div>
         <nav aria-label="Main" className="flex items-center gap-1 whitespace-nowrap text-base font-medium max-md:hidden lg:gap-3">
           {navLinks.map((l) => (
             <a key={l.id} href={`#${l.id}`} onClick={go(l.id)} aria-current={section.id === l.id ? 'location' : undefined} className="cube">
@@ -121,6 +126,7 @@ export function Header() {
               </span>
             </a>
           ))}
+          <BagKey className="ml-2" />
           <a href={enquiryLink()} target="_blank" rel="noreferrer" className="key ml-3 inline-flex min-h-10 items-center px-5 font-semibold max-lg:hidden">WhatsApp us</a>
         </nav>
       </div>
@@ -128,6 +134,7 @@ export function Header() {
         {navLinks.map((l) => (
           <a key={l.id} href={`#${l.id}`} onClick={(e) => { setOpen(false); go(l.id)(e) }} className="flex min-h-13 items-center text-xl font-semibold">{l.label}</a>
         ))}
+        <button type="button" onClick={() => { setOpen(false); openShop({ page: 'outfit' }) }} className="flex min-h-13 cursor-pointer items-center text-xl font-semibold">Make your own outfit</button>
         <a href={enquiryLink()} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="key mt-3 inline-flex min-h-13 items-center px-6 font-semibold">Message us on WhatsApp</a>
       </nav>
     </header>

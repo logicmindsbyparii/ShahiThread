@@ -7,8 +7,8 @@ import { products } from '../data/site'
 const COUNT = products.length
 const wrap = gsap.utils.wrap(0, COUNT)
 /** Seconds each product stands in front, and takes to walk there. */
-const REST = 1.7
-const WALK = 1.3
+const REST = 1.3
+const WALK = 0.7
 /** Garment heights, in hundredths of the screen height. */
 const HEIGHT = { look: 66, trouser: 61, shirt: 50 } as const
 
@@ -39,6 +39,7 @@ const FLOOR_VERTEX = /* glsl */ `
 
 const FLOOR_FRAGMENT = /* glsl */ `
   uniform float uSeam;
+  uniform float uWords;
   varying vec2 vP;
   void main() {
     float z = vP.y + 400.;
@@ -48,7 +49,7 @@ const FLOOR_FRAGMENT = /* glsl */ `
     float wz = fwidth(z), wx = fwidth(vP.x);
     // Seams across the cloth, drifting towards you as the line moves up.
     float seam = abs(mod(z - uSeam + 19., 38.) - 19.);
-    c = mix(c, vec4(.43, .25, .12, 1.), .24 * (1. - smoothstep(.15, .15 + wz * 1.2, seam)) * (1. - smoothstep(3., 12., wz)));
+    c = mix(c, vec4(.43, .25, .12, 1.), .24 * (1. - smoothstep(.15, .15 + wz * 1.2, seam)) * (1. - smoothstep(3., 12., wz)) * smoothstep(uWords * .85 - 1., uWords, gl_FragCoord.y));
     // Maroon stitches along both edges.
     float stitch = (1. - smoothstep(.5, .5 + wx * 1.2, abs(abs(vP.x) - 90.))) * smoothstep(-.1, .1, sin(z * .9)) * (1. - smoothstep(1.5, 3.5, wz));
     c = mix(c, vec4(.43, .10, .11, 1.), stitch * .75);
@@ -131,7 +132,7 @@ export default function RunwayScene({ section, held, onFront, onFail }: Props) {
       return m
     }
 
-    const uniforms = { uWall: { value: new THREE.Color() }, uGlow: { value: new THREE.Vector2(0.65, 0) }, uSeam: { value: 0 } }
+    const uniforms = { uWall: { value: new THREE.Color() }, uGlow: { value: new THREE.Vector2(0.65, 0) }, uSeam: { value: 0 }, /* Height of the words on upright screens, in drawn pixels: no seams run behind them. */ uWords: { value: 0 } }
     const wall = new THREE.Mesh(keep(new THREE.PlaneGeometry(2, 2)), keep(new THREE.ShaderMaterial({ uniforms, vertexShader: WALL_VERTEX, fragmentShader: WALL_FRAGMENT, depthTest: false, depthWrite: false })))
     wall.frustumCulled = false
     wall.renderOrder = -10
@@ -215,6 +216,7 @@ export default function RunwayScene({ section, held, onFront, onFail }: Props) {
       camera.setViewOffset(w, h, w / 2 - x, h / 2 - horizon, w, h)
       camera.position.set(0, (ground - horizon) / unit, 210)
       camera.updateProjectionMatrix()
+      uniforms.uWords.value = tall ? h * 0.33 * renderer.getPixelRatio() : 0
       uniforms.uGlow.value.x = tall ? 0.5 : 0.65
     }
 
@@ -273,7 +275,7 @@ export default function RunwayScene({ section, held, onFront, onFail }: Props) {
         return
       }
       reset = false
-      const dt = Math.min(ms, 50) / 1000
+      const dt = Math.min(ms, 100) / 1000
       if (r.top < innerHeight * 0.3 && !held.current) beat += dt / (REST + WALK)
       pose(time, dt)
     }
